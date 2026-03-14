@@ -1,11 +1,35 @@
 ## About project
 This repository contains the code for reproducing classic result from stellar kinematics: computed distances from the nearest stars to the solar system.
 
-In experiments following dataset with rectangular coordinates and stellar velocity vectors were used:
+In experiments following datasets with rectangular coordinates and stellar velocity vectors were used:
 - I/363, recent dataset (**31M stars**) from "Cartesian catalog of 30 million Gaia sources" article,
 contains stars from Gaia DR3 with *well-defined* radial velocities (>92.5% of known). For this work, one need to concatenate partitions into one .csv file (and drop some columns from initial dataset, we are interested only in Gaia ID, position, velocity and distance), approximately 5Gb in size. 
 
 ## A bit of mathematics
+### Simple proof
+Lets choose rectangular coordinate system with center in the sun.
+Stellar velocity vectors are considered constant.
+
+Then distance to the sun from any star with position $(P, Q, R)$ and vector velocity $(A, B, C)$ 
+in our linear model is given by
+
+$$d = \sqrt{(P+A \cdot t)^2 + (Q+B \cdot t)^2 + (R+C \cdot t)^2}.$$
+
+This equation is actually a upper branch of _hyperbola_ in $(t, d)$-coordinates, since equation
+$$d^2 - (A^2 + B^2 + C^2) \cdot t^2 - 2 \cdot (A \cdot P + B \cdot Q + C \cdot R) \cdot t - (P^2 + Q^2 + R^2) = 0$$
+
+is equivalent to
+
+$$d^2 - (\sqrt{A^2 + B^2 + C^2} \cdot t + \frac{A \cdot P + B \cdot Q + C \cdot R}{\sqrt{A^2 + B^2 + C^2}})^2 = (P^2 + Q^2 + R^2) - \frac{(A \cdot P + B \cdot Q + C \cdot R)^2}{A^2 + B^2 + C^2}$$
+
+by "extracting the square" trick.
+
+Last formula also means that $d$ is minimized when 
+$$t_{min} = -\frac{A \cdot P + B \cdot Q + C \cdot R}{A^2 + B^2 + C^2}.$$
+
+> It is easy to prove (by Cauchy-Schwarz inequality) that $(P^2 + Q^2 + R^2) - \frac{(A \cdot P + B \cdot Q + C \cdot R)^2}{A^2 + B^2 + C^2}$ is non-negative and verify that our formula for distance is always upper branch of hyperbola for non-zero velocity in general case when sun does not meet with other star on trajectory.
+
+### General case
 In general case squared distance for pair of stars with positions $\bar{p}_t, \bar{q}_t$ 
 and velocities $\bar{v}_p, \bar{v}_q$ at the moment $t$ is given by:
 
@@ -30,12 +54,7 @@ and that perfectly coincides with initial proof.
 Given star *positions* and *velocities*, let's use this expression for testing.
 
 ## Example
-For example find GCNS .csv dataset and place it in the same folder as *run_experiment.py*. 
-```python
-if __name__ == '__main__':
-    GAIA_DR3_experiment_with_patch('./Gaia_rv_dr3_patched_with_GCNS.csv', central_star_name='Sun')
-```
-Then run (details are in the code):
+Run (details are in the code):
 ```
 python3 run_experiment.py
 ```
